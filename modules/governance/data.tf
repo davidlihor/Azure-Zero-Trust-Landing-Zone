@@ -27,3 +27,22 @@ data "azurerm_policy_definition" "deny_public_ip" {
 data "azurerm_policy_definition" "not_allowed_resource_types" {
   name = "6c112d4e-5bc7-47ae-a041-ea2d9dccd749"
 }
+
+data "azurerm_policy_set_definition" "compliance_global" {
+  for_each = {
+    iso-27001-2022 = "5e4ff661-23bf-42fa-8e3a-309a55091cc7" # ISO/IEC 27001:2022
+    eu-gdpr        = "7326812a-86a4-40c8-af7c-8945de9c4913" # EU GDPR 2016/679
+    cis-v3         = "470a962c-86a0-433b-803a-3c176b5ce79c" # CIS Azure Foundations v3.0.0
+  }
+
+  name = each.value
+}
+
+data "azurerm_policy_set_definition" "compliance_lz" {
+  for_each = {
+    eu-nis2 = "42346945-b531-41d8-9e46-f95057672e88" # EU 2022/2555 (NIS2)
+    pci-dss = "a06d5deb-24aa-4991-9d58-fa7563154e31" # PCI DSS v4.0.1
+  }
+
+  name = each.value
+}

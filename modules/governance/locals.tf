@@ -7,9 +7,7 @@ locals {
     },
     var.tags
   )
-}
 
-locals {
   subscription_assignments = {
     management   = { sub_id = var.subscriptions.management, mg_id = azurerm_management_group.management.id }
     connectivity = { sub_id = var.subscriptions.connectivity, mg_id = azurerm_management_group.connectivity.id }
@@ -17,5 +15,23 @@ locals {
     lz_corp      = { sub_id = var.subscriptions.lz_corp, mg_id = azurerm_management_group.corp.id }
     lz_online    = { sub_id = var.subscriptions.lz_online, mg_id = azurerm_management_group.online.id }
     sandbox      = { sub_id = var.subscriptions.sandbox, mg_id = azurerm_management_group.sandbox.id }
+  }
+
+  pip_exempt_management_groups = {
+    connectivity = {
+      name         = "exempt-connectivity-pip"
+      display_name = "Exempt Connectivity from Deny Public IP"
+      mg_id        = azurerm_management_group.connectivity.id
+    }
+    online = {
+      name         = "exempt-online-pip"
+      display_name = "Exempt Online LZ from Deny Public IP"
+      mg_id        = azurerm_management_group.online.id
+    }
+    sandbox = {
+      name         = "exempt-sandbox-pip"
+      display_name = "Exempt Sandbox from Deny Public IP"
+      mg_id        = azurerm_management_group.sandbox.id
+    }
   }
 }
