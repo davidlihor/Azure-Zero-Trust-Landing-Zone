@@ -46,3 +46,11 @@ data "azurerm_policy_set_definition" "compliance_lz" {
 
   name = each.value
 }
+
+data "azurerm_policy_definition" "activity_logs_law" {
+  name = "2465583e-4e78-4c15-b6be-a36cbc7c8b0f" # Configure Azure Activity logs to stream to specified Log Analytics workspace
+}
+
+data "azurerm_policy_set_definition" "all_logs_law" {
+  name = "0884adba-2312-4468-abeb-5422caed1038" # Enable allLogs category group resource logging for supported resources to Log Analytics
+}

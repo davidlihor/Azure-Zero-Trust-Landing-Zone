@@ -34,4 +34,9 @@ locals {
       mg_id        = azurerm_management_group.sandbox.id
     }
   }
+  
+  policy_uami_roles = {
+    monitoring_contributor    = "749f88d5-cbae-40b8-bcfc-e573ddc772fa"
+    log_analytics_contributor = "92aaf0da-9dab-42b6-94a3-d43ce8d16293"
+  }
 }

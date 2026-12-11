@@ -27,10 +27,6 @@ variable "firewall_sku_tier" {
   type = string
 }
 
-variable "log_analytics_workspace_id" {
-  type = string
-}
-
 variable "hub_address_prefix" {
   type    = string
   default = "10.0.0.0/23"

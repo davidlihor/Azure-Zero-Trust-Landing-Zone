@@ -41,7 +41,25 @@ variable "subscriptions" {
 }
 
 variable "allowed_locations" {
-  description = "Lista regiunilor Azure permise in organizatie"
+  description = "Allowed Azure regions in organization"
   type        = list(string)
   default     = ["germanywestcentral", "westeurope"]
+}
+
+variable "tfstate_resource_group_name" {
+  type = string
+}
+
+variable "tfstate_storage_account_name" {
+  type = string
+}
+
+variable "tfstate_container_name" {
+  type    = string
+  default = "tfstate"
+}
+
+variable "management_tfstate_key" {
+  type    = string
+  default = "01-management.tfstate"
 }

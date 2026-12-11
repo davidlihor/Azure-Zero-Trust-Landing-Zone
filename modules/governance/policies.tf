@@ -75,3 +75,56 @@ resource "azurerm_management_group_policy_assignment" "deny_vnet_peering_sandbox
     }
   })
 }
+
+resource "azurerm_management_group_policy_assignment" "activity_logs" {
+  name                 = "deploy-activity-logs-law"
+  display_name         = "Deploy Activity Logs to Central LAW"
+  policy_definition_id = data.azurerm_policy_definition.activity_logs_law.id
+  management_group_id  = azurerm_management_group.root.id
+  location             = var.location
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.uami_policy_remediation_id]
+  }
+
+  parameters = jsonencode({
+    logAnalytics = {
+      value = var.log_analytics_workspace_id
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "resource_logs" {
+  name                 = "deploy-resource-logs-law"
+  display_name         = "Deploy Resource Diagnostic Settings to Central LAW"
+  policy_definition_id = data.azurerm_policy_set_definition.all_logs_law.id
+  management_group_id  = azurerm_management_group.root.id
+  location             = var.location
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.uami_policy_remediation_id]
+  }
+
+  parameters = jsonencode({
+    logAnalytics = {
+      value = var.log_analytics_workspace_id
+    }
+  })
+}
+
+resource "azurerm_role_assignment" "policy_uami" {
+  for_each           = local.policy_uami_roles
+  scope              = azurerm_management_group.root.id
+  role_definition_id = "/providers/Microsoft.Authorization/roleDefinitions/${each.value}"
+  principal_id       = var.uami_policy_remediation_principal_id
+}
+
+resource "azurerm_management_group_policy_remediation" "activity_logs" {
+  name                 = "rem-activity-logs-law"
+  management_group_id  = azurerm_management_group.root.id
+  policy_assignment_id = azurerm_management_group_policy_assignment.activity_logs.id
+
+  depends_on = [azurerm_role_assignment.policy_uami]
+}

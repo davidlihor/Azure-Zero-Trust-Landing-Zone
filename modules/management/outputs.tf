@@ -18,6 +18,10 @@ output "sentinel_onboarding_id" {
   value = azurerm_sentinel_log_analytics_workspace_onboarding.this.id
 }
 
-output "subscription_diagnostic_setting_id" {
-  value = azurerm_monitor_diagnostic_setting.subscription_activity.id
+output "uami_policy_remediation_id" {
+  value = azurerm_user_assigned_identity.policy_remediation.id
+}
+
+output "uami_policy_remediation_principal_id" {
+  value = azurerm_user_assigned_identity.policy_remediation.principal_id
 }

@@ -3,31 +3,6 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "this" {
   customer_managed_key_enabled = var.sentinel_customer_managed_key_enabled
 }
 
-resource "azurerm_monitor_diagnostic_setting" "subscription_activity" {
-  name                       = replace(module.naming.resource_group.name, "rg-", "diag-sub-activity-")
-  target_resource_id         = data.azurerm_subscription.current.id
-  log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id
-
-  dynamic "enabled_log" {
-    for_each = toset([
-      "Administrative",
-      "Security",
-      "ServiceHealth",
-      "Alert",
-      "Recommendation",
-      "Policy",
-      "Autoscale",
-      "ResourceHealth"
-    ])
-
-    content {
-      category = enabled_log.value
-    }
-  }
-
-  depends_on = [azurerm_sentinel_log_analytics_workspace_onboarding.this]
-}
-
 resource "azurerm_sentinel_alert_rule_scheduled" "role_assignment_audit" {
   name                       = "detect-privileged-role-assignment"
   log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id
@@ -74,8 +49,5 @@ resource "azurerm_sentinel_alert_rule_scheduled" "role_assignment_audit" {
     }
   }
 
-  depends_on = [
-    azurerm_sentinel_log_analytics_workspace_onboarding.this,
-    azurerm_monitor_diagnostic_setting.subscription_activity
-  ]
+  depends_on = [azurerm_sentinel_log_analytics_workspace_onboarding.this]
 }

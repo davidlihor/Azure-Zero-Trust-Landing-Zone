@@ -40,7 +40,19 @@ variable "subscriptions" {
 }
 
 variable "allowed_locations" {
-  description = "Allowed Azure regions"
+  description = "Allowed Azure regions in organization"
   type        = list(string)
   default     = ["germanywestcentral", "westeurope"]
+}
+
+variable "log_analytics_workspace_id" {
+  type = string
+}
+
+variable "uami_policy_remediation_id" {
+  type = string
+}
+
+variable "uami_policy_remediation_principal_id" {
+  type = string
 }

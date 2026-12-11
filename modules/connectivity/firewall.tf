@@ -62,19 +62,3 @@ resource "azurerm_virtual_hub_routing_intent" "this" {
     next_hop     = azurerm_firewall.this.id
   }
 }
-
-resource "azurerm_monitor_diagnostic_setting" "firewall" {
-  count = var.log_analytics_workspace_id != null ? 1 : 0
-
-  name                       = "diag-${module.naming.firewall.name}"
-  target_resource_id         = azurerm_firewall.this.id
-  log_analytics_workspace_id = var.log_analytics_workspace_id
-
-  enabled_log {
-    category_group = "allLogs"
-  }
-
-  enabled_metric {
-    category = "AllMetrics"
-  }
-}
