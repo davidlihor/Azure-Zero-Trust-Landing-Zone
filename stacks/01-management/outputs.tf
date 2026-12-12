@@ -9,3 +9,15 @@ output "uami_policy_remediation_id" {
 output "uami_policy_remediation_principal_id" {
   value = module.management.uami_policy_remediation_principal_id
 }
+
+output "dce_id" {
+  value = module.management.dce_id
+}
+
+output "dcr_linux_id" {
+  value = module.management.dcr_linux_id
+}
+
+output "dcr_windows_id" {
+  value = module.management.dcr_windows_id
+}

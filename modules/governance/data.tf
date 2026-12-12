@@ -54,3 +54,8 @@ data "azurerm_policy_definition" "activity_logs_law" {
 data "azurerm_policy_set_definition" "all_logs_law" {
   name = "0884adba-2312-4468-abeb-5422caed1038" # Enable allLogs category group resource logging for supported resources to Log Analytics
 }
+
+data "azurerm_policy_set_definition" "ama" {
+  for_each = local.ama_policy_sets
+  name     = each.value.guid
+}

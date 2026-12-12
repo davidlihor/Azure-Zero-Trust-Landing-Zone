@@ -115,10 +115,10 @@ resource "azurerm_management_group_policy_assignment" "resource_logs" {
 }
 
 resource "azurerm_role_assignment" "policy_uami" {
-  for_each           = local.policy_uami_roles
-  scope              = azurerm_management_group.root.id
-  role_definition_id = "/providers/Microsoft.Authorization/roleDefinitions/${each.value}"
-  principal_id       = var.uami_policy_remediation_principal_id
+  for_each             = local.policy_uami_roles
+  scope                = azurerm_management_group.root.id
+  role_definition_name = each.value
+  principal_id         = var.uami_policy_remediation_principal_id
 }
 
 resource "azurerm_management_group_policy_remediation" "activity_logs" {
@@ -127,4 +127,25 @@ resource "azurerm_management_group_policy_remediation" "activity_logs" {
   policy_assignment_id = azurerm_management_group_policy_assignment.activity_logs.id
 
   depends_on = [azurerm_role_assignment.policy_uami]
+}
+
+resource "azurerm_management_group_policy_assignment" "ama" {
+  for_each = local.ama_policy_sets
+
+  name                 = each.value.name
+  display_name         = each.value.display_name
+  policy_definition_id = data.azurerm_policy_set_definition.ama[each.key].id
+  management_group_id  = azurerm_management_group.landing_zones.id
+  location             = var.location
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.uami_policy_remediation_id]
+  }
+
+  parameters = jsonencode({
+    dcrResourceId = {
+      value = each.value.dcr_id
+    }
+  })
 }
