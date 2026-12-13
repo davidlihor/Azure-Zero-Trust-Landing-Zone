@@ -42,6 +42,12 @@ resource "azurerm_management_group_policy_assignment" "require_https_storage" {
   display_name         = "Secure transfer to storage accounts should be enabled"
   management_group_id  = azurerm_management_group.root.id
   policy_definition_id = data.azurerm_policy_definition.require_https_storage.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
+    }
+  })
 }
 
 resource "azurerm_management_group_policy_assignment" "deny_public_ip" {
@@ -144,8 +150,58 @@ resource "azurerm_management_group_policy_assignment" "ama" {
   }
 
   parameters = jsonencode({
-    dcrResourceId = {
+    (each.value.param_name) = {
       value = each.value.dcr_id
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "dce" {
+  for_each = local.dce_policies
+
+  name                 = each.value.name
+  display_name         = each.value.display_name
+  policy_definition_id = data.azurerm_policy_definition.dce[each.key].id
+  management_group_id  = azurerm_management_group.landing_zones.id
+  location             = var.location
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.uami_policy_remediation_id]
+  }
+
+  parameters = jsonencode({
+    dcrResourceId = {
+      value = var.dce_id
+    }
+    resourceType = {
+      value = "Microsoft.Insights/dataCollectionEndpoints"
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "deny_public_storage" {
+  name                 = "deny-public-storage-corp"
+  display_name         = "Storage accounts should disable public network access"
+  management_group_id  = azurerm_management_group.corp.id
+  policy_definition_id = data.azurerm_policy_definition.deny_public_storage.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "deny_public_kv" {
+  name                 = "deny-public-kv-corp"
+  display_name         = "Azure Key Vault should disable public network access"
+  management_group_id  = azurerm_management_group.corp.id
+  policy_definition_id = data.azurerm_policy_definition.deny_public_kv.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
     }
   })
 }

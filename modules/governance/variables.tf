@@ -64,3 +64,7 @@ variable "dcr_linux_id" {
 variable "dcr_windows_id" {
   type = string
 }
+
+variable "dce_id" {
+  type = string
+}

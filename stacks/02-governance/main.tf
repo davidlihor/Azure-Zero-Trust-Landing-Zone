@@ -14,6 +14,7 @@ module "governance" {
   uami_policy_remediation_principal_id = try(data.terraform_remote_state.management.outputs.uami_policy_remediation_principal_id, null)
   dcr_linux_id                         = try(data.terraform_remote_state.management.outputs.dcr_linux_id, null)
   dcr_windows_id                       = try(data.terraform_remote_state.management.outputs.dcr_windows_id, null)
+  dce_id                               = try(data.terraform_remote_state.management.outputs.dce_id, null)
 
   tags = {
     managed_by = "terraform"

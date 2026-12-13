@@ -35,7 +35,13 @@ resource "azurerm_private_endpoint" "ampls" {
   }
 
   private_dns_zone_group {
-    name                 = "default"
-    private_dns_zone_ids = values(var.private_dns_zone_ids)
+    name = "default"
+    private_dns_zone_ids = [
+      var.private_dns_zone_ids["privatelink.monitor.azure.com"],
+      var.private_dns_zone_ids["privatelink.oms.opinsights.azure.com"],
+      var.private_dns_zone_ids["privatelink.ods.opinsights.azure.com"],
+      var.private_dns_zone_ids["privatelink.agentsvc.azure-automation.net"],
+      var.private_dns_zone_ids["privatelink.blob.core.windows.net"],
+    ]
   }
 }

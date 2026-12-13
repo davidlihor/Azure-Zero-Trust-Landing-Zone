@@ -1,7 +1,7 @@
 resource "azurerm_network_security_group" "spoke" {
   name                = module.naming.network_security_group.name
   location            = var.location
-  resource_group_name = azurerm_resource_group.network.name
+  resource_group_name = azurerm_resource_group.this.name
   tags                = local.common_tags
 }
 
@@ -11,7 +11,7 @@ module "spoke_vnet" {
 
   name          = module.naming.virtual_network.name
   location      = var.location
-  parent_id     = azurerm_resource_group.network.id
+  parent_id     = azurerm_resource_group.this.id
   address_space = var.address_space
 
   subnets = {
