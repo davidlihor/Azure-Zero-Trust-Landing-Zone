@@ -56,3 +56,15 @@ variable "uami_policy_remediation_id" {
 variable "uami_policy_remediation_principal_id" {
   type = string
 }
+
+variable "dcr_linux_id" {
+  type = string
+}
+
+variable "dcr_windows_id" {
+  type = string
+}
+
+variable "dce_id" {
+  type = string
+}

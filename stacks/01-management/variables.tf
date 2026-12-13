@@ -2,3 +2,32 @@ variable "subscription_id" {
   type        = string
   description = "The Azure subscription ID used to deploy the management stack resources."
 }
+
+variable "address_space" {
+  type = list(string)
+}
+
+variable "subnets" {
+  type = map(object({
+    address_prefixes = list(string)
+  }))
+  default = {}
+}
+
+variable "tfstate_resource_group_name" {
+  type = string
+}
+
+variable "tfstate_storage_account_name" {
+  type = string
+}
+
+variable "tfstate_container_name" {
+  type    = string
+  default = "tfstate"
+}
+
+variable "connectivity_tfstate_key" {
+  type    = string
+  default = "03-connectivity.tfstate"
+}

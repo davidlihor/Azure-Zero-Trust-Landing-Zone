@@ -16,5 +16,5 @@ module "azurerm_log_analytics_workspace" {
   }
 
   enable_telemetry = false
-  tags = local.common_tags
+  tags             = local.common_tags
 }

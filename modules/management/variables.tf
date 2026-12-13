@@ -28,6 +28,26 @@ variable "tags" {
 }
 
 variable "sentinel_customer_managed_key_enabled" {
-  type        = bool
-  default     = false
+  type    = bool
+  default = false
+}
+
+variable "address_space" {
+  type = list(string)
+}
+
+variable "subnets" {
+  type = map(object({
+    address_prefixes = list(string)
+  }))
+  default = {}
+}
+
+variable "virtual_hub_id" {
+  type = string
+}
+
+variable "private_dns_zone_ids" {
+  type    = map(string)
+  default = {}
 }

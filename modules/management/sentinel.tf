@@ -33,9 +33,9 @@ resource "azurerm_sentinel_alert_rule_scheduled" "role_assignment_audit" {
       )
     | project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, _ResourceId, CorrelationId, Payload
   QUERY
-  
-  query_frequency = "PT15M"
-  query_period    = "PT1H"
+
+  query_frequency   = "PT15M"
+  query_period      = "PT1H"
   trigger_operator  = "GreaterThan"
   trigger_threshold = 0
 

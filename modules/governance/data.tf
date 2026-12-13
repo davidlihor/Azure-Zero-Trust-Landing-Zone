@@ -54,3 +54,21 @@ data "azurerm_policy_definition" "activity_logs_law" {
 data "azurerm_policy_set_definition" "all_logs_law" {
   name = "0884adba-2312-4468-abeb-5422caed1038" # Enable allLogs category group resource logging for supported resources to Log Analytics
 }
+
+data "azurerm_policy_definition" "deny_public_storage" {
+  name = "b2982f36-99f2-4db5-8eff-283140c09693" # Storage accounts should disable public network access
+}
+
+data "azurerm_policy_definition" "deny_public_kv" {
+  name = "405c5871-3e91-4644-8a63-58e19d68ff5b" # Azure Key Vault should disable public network access
+}
+
+data "azurerm_policy_set_definition" "ama" {
+  for_each = local.ama_policy_sets
+  name     = each.value.guid
+}
+
+data "azurerm_policy_definition" "dce" {
+  for_each = local.dce_policies
+  name     = each.value.guid
+}

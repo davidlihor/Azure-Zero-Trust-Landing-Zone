@@ -25,3 +25,15 @@ output "uami_policy_remediation_id" {
 output "uami_policy_remediation_principal_id" {
   value = azurerm_user_assigned_identity.policy_remediation.principal_id
 }
+
+output "dce_id" {
+  value = azurerm_monitor_data_collection_endpoint.this.id
+}
+
+output "dcr_linux_id" {
+  value = azurerm_monitor_data_collection_rule.linux.id
+}
+
+output "dcr_windows_id" {
+  value = azurerm_monitor_data_collection_rule.windows.id
+}

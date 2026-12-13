@@ -42,6 +42,12 @@ resource "azurerm_management_group_policy_assignment" "require_https_storage" {
   display_name         = "Secure transfer to storage accounts should be enabled"
   management_group_id  = azurerm_management_group.root.id
   policy_definition_id = data.azurerm_policy_definition.require_https_storage.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
+    }
+  })
 }
 
 resource "azurerm_management_group_policy_assignment" "deny_public_ip" {
@@ -115,10 +121,10 @@ resource "azurerm_management_group_policy_assignment" "resource_logs" {
 }
 
 resource "azurerm_role_assignment" "policy_uami" {
-  for_each           = local.policy_uami_roles
-  scope              = azurerm_management_group.root.id
-  role_definition_id = "/providers/Microsoft.Authorization/roleDefinitions/${each.value}"
-  principal_id       = var.uami_policy_remediation_principal_id
+  for_each             = local.policy_uami_roles
+  scope                = azurerm_management_group.root.id
+  role_definition_name = each.value
+  principal_id         = var.uami_policy_remediation_principal_id
 }
 
 resource "azurerm_management_group_policy_remediation" "activity_logs" {
@@ -127,4 +133,75 @@ resource "azurerm_management_group_policy_remediation" "activity_logs" {
   policy_assignment_id = azurerm_management_group_policy_assignment.activity_logs.id
 
   depends_on = [azurerm_role_assignment.policy_uami]
+}
+
+resource "azurerm_management_group_policy_assignment" "ama" {
+  for_each = local.ama_policy_sets
+
+  name                 = each.value.name
+  display_name         = each.value.display_name
+  policy_definition_id = data.azurerm_policy_set_definition.ama[each.key].id
+  management_group_id  = azurerm_management_group.landing_zones.id
+  location             = var.location
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.uami_policy_remediation_id]
+  }
+
+  parameters = jsonencode({
+    (each.value.param_name) = {
+      value = each.value.dcr_id
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "dce" {
+  for_each = local.dce_policies
+
+  name                 = each.value.name
+  display_name         = each.value.display_name
+  policy_definition_id = data.azurerm_policy_definition.dce[each.key].id
+  management_group_id  = azurerm_management_group.landing_zones.id
+  location             = var.location
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.uami_policy_remediation_id]
+  }
+
+  parameters = jsonencode({
+    dcrResourceId = {
+      value = var.dce_id
+    }
+    resourceType = {
+      value = "Microsoft.Insights/dataCollectionEndpoints"
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "deny_public_storage" {
+  name                 = "deny-public-storage-corp"
+  display_name         = "Storage accounts should disable public network access"
+  management_group_id  = azurerm_management_group.corp.id
+  policy_definition_id = data.azurerm_policy_definition.deny_public_storage.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
+    }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "deny_public_kv" {
+  name                 = "deny-public-kv-corp"
+  display_name         = "Azure Key Vault should disable public network access"
+  management_group_id  = azurerm_management_group.corp.id
+  policy_definition_id = data.azurerm_policy_definition.deny_public_kv.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
+    }
+  })
 }

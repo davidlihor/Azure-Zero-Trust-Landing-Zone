@@ -62,3 +62,23 @@ resource "azurerm_virtual_hub_routing_intent" "this" {
     next_hop     = azurerm_firewall.this.id
   }
 }
+
+resource "azurerm_firewall_policy_rule_collection_group" "outbound" {
+  name               = "rcg-outbound-default"
+  firewall_policy_id = azurerm_firewall_policy.this.id
+  priority           = 100
+
+  network_rule_collection {
+    name     = "allow-outbound-web-dns"
+    priority = 100
+    action   = "Allow"
+
+    rule {
+      name                  = "allow-http-https-dns"
+      protocols             = ["TCP", "UDP"]
+      source_addresses      = ["10.0.0.0/8"]
+      destination_addresses = ["*"]
+      destination_ports     = ["53", "80", "443"]
+    }
+  }
+}

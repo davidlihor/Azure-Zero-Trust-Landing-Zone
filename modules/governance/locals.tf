@@ -34,9 +34,41 @@ locals {
       mg_id        = azurerm_management_group.sandbox.id
     }
   }
-  
+
   policy_uami_roles = {
-    monitoring_contributor    = "749f88d5-cbae-40b8-bcfc-e573ddc772fa"
-    log_analytics_contributor = "92aaf0da-9dab-42b6-94a3-d43ce8d16293"
+    monitoring_contributor      = "Monitoring Contributor"
+    log_analytics_contributor   = "Log Analytics Contributor"
+    virtual_machine_contributor = "Virtual Machine Contributor"
+    arc_machine_admin           = "Azure Connected Machine Resource Administrator"
+  }
+
+  ama_policy_sets = {
+    linux = {
+      name         = "deploy-ama-dcr-linux"
+      display_name = "Deploy AMA and associate DCR (Linux)"
+      guid         = "118f04da-0375-44d1-84e3-0fd9e1849403"
+      dcr_id       = var.dcr_linux_id
+      param_name   = "dcrResourceId"
+    }
+    windows = {
+      name         = "deploy-ama-dcr-windows"
+      display_name = "Deploy AMA and associate DCR (Windows)"
+      guid         = "9575b8b7-78ab-4281-b53b-d3c1ace2260b"
+      dcr_id       = var.dcr_windows_id
+      param_name   = "DcrResourceId"
+    }
+  }
+  
+  dce_policies = {
+    linux = {
+      name         = "deploy-dce-linux"
+      display_name = "Associate Linux machines with central DCE (AMPLS)"
+      guid         = "2ea82cdd-f2e8-4500-af75-67a2e084ca74"
+    }
+    windows = {
+      name         = "deploy-dce-windows"
+      display_name = "Associate Windows VMs with central DCE (AMPLS)"
+      guid         = "244efd75-0d92-453c-b9a3-7d73ca36ed52"
+    }
   }
 }
