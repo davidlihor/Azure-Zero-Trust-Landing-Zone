@@ -132,3 +132,39 @@ variable "applications" {
   }))
   default = {}
 }
+
+variable "administrative_units" {
+  description = "Administrative Units with identity_admins delegated to the specified directory role at AU scope."
+  type = map(object({
+    display_name              = string
+    description               = optional(string)
+    hidden_membership_enabled = optional(bool, false)
+    role_name                 = optional(string, "User Administrator")
+  }))
+  default = {}
+}
+
+variable "enable_pim" {
+  description = "Enable privileged access group policies and eligible membership schedules."
+  type        = bool
+  default     = true
+}
+
+variable "pim_eligible_members" {
+  description = "Principals eligible for platform_admins or security_admins membership, keyed by a stable logical name."
+  type = map(object({
+    principal_id = string
+    group_key    = string
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for member in values(var.pim_eligible_members) : contains(
+        ["platform_admins", "security_admins"],
+        member.group_key
+      )
+    ])
+    error_message = "The group_key must be platform_admins or security_admins."
+  }
+}

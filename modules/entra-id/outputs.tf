@@ -45,3 +45,31 @@ output "conditional_access_policy_ids" {
     privileged_mfa    = azuread_conditional_access_policy.privileged_mfa.id
   }
 }
+
+output "administrative_unit_object_ids" {
+  description = "Object IDs of the created Administrative Units."
+  value = {
+    for key, administrative_unit in azuread_administrative_unit.this : key => administrative_unit.object_id
+  }
+}
+
+output "administrative_unit_role_member_ids" {
+  description = "IDs of the Administrative Unit-scoped role assignments for identity_admins."
+  value = {
+    for key, role_member in azuread_administrative_unit_role_member.this : key => role_member.id
+  }
+}
+
+output "group_role_management_policy_ids" {
+  description = "IDs of the privileged group role management policies."
+  value = {
+    for key, policy in azuread_group_role_management_policy.this : key => policy.id
+  }
+}
+
+output "pim_eligibility_schedule_ids" {
+  description = "Target schedule IDs of the privileged access group eligibility assignments."
+  value = {
+    for key, schedule in azuread_privileged_access_group_eligibility_schedule.this : key => schedule.id
+  }
+}

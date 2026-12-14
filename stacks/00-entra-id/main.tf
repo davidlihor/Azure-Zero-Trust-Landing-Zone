@@ -15,6 +15,9 @@ module "entra_id" {
   trusted_ip_locations       = var.trusted_ip_locations
   allowed_country_locations  = var.allowed_country_locations
   applications               = var.applications
+  administrative_units       = var.administrative_units
+  enable_pim                 = var.enable_pim
+  pim_eligible_members       = var.pim_eligible_members
 
   tags = {
     managed_by = "terraform"

@@ -25,8 +25,24 @@ locals {
 
   directory_role_names = setunion(
     var.privileged_role_names,
-    toset(flatten([for roles in values(var.directory_role_assignments) : roles]))
+    toset(flatten([for roles in values(var.directory_role_assignments) : roles])),
+    toset([for administrative_unit in values(var.administrative_units) : administrative_unit.role_name])
   )
+
+  administrative_unit_role_members = {
+    for assignment in flatten([
+      for administrative_unit_key, administrative_unit in var.administrative_units : [
+        {
+          key                     = administrative_unit_key
+          administrative_unit_key = administrative_unit_key
+          role_name               = administrative_unit.role_name
+        }
+      ]
+      ]) : assignment.key => {
+      administrative_unit_key = assignment.administrative_unit_key
+      role_name               = assignment.role_name
+    }
+  }
 
   directory_role_assignments = {
     for assignment in flatten([
@@ -56,7 +72,7 @@ locals {
           subject         = credential.subject
         }
       ]
-    ]) : cred.key => {
+      ]) : cred.key => {
       application_key = cred.application_key
       display_name    = cred.display_name
       description     = cred.description
