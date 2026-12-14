@@ -1,0 +1,134 @@
+variable "tenant_id" {
+  description = "Entra tenant ID. When null, the provider uses ARM_TENANT_ID or the current Azure CLI tenant."
+  type        = string
+  default     = null
+}
+
+variable "workload" {
+  type    = string
+  default = "entra"
+}
+
+variable "environment" {
+  type = string
+}
+
+variable "region_short" {
+  type = string
+}
+
+variable "instance" {
+  type = string
+}
+
+variable "org_prefix" {
+  type = string
+}
+
+variable "group_owners" {
+  description = "Object IDs owning every security group. Defaults to the principal running Terraform."
+  type        = list(string)
+  default     = null
+}
+
+variable "directory_role_assignments" {
+  description = "Entra directory role display names assigned to each security group."
+  type        = map(set(string))
+  default = {
+    platform_admins     = ["Global Reader"]
+    connectivity_admins = []
+    security_admins     = ["Security Administrator"]
+    identity_admins     = ["User Administrator"]
+  }
+
+  validation {
+    condition = alltrue([
+      for group_key in keys(var.directory_role_assignments) : contains(
+        ["platform_admins", "connectivity_admins", "security_admins", "identity_admins"],
+        group_key
+      )
+    ])
+    error_message = "Group keys must be platform_admins, connectivity_admins, security_admins or identity_admins."
+  }
+}
+
+variable "privileged_role_names" {
+  description = "Directory role display names included in the privileged-role MFA policy."
+  type        = set(string)
+  default = [
+    "Global Administrator",
+    "Privileged Role Administrator",
+    "Security Administrator",
+    "User Administrator",
+  ]
+
+  validation {
+    condition     = length(var.privileged_role_names) > 0
+    error_message = "At least one privileged directory role must be specified."
+  }
+}
+
+variable "conditional_access_state" {
+  description = "State applied to both Conditional Access policies."
+  type        = string
+  default     = "enabledForReportingButNotEnforced"
+
+  validation {
+    condition = contains(
+      ["enabled", "enabledForReportingButNotEnforced", "disabled"],
+      var.conditional_access_state
+    )
+    error_message = "Must be enabled, enabledForReportingButNotEnforced or disabled."
+  }
+}
+
+variable "excluded_groups" {
+  description = "Group object IDs excluded from both Conditional Access policies, including Break-Glass groups."
+  type        = set(string)
+  default     = []
+}
+
+variable "excluded_users" {
+  description = "User object IDs excluded from both Conditional Access policies, including Break-Glass accounts."
+  type        = set(string)
+  default     = []
+}
+
+variable "trusted_ip_locations" {
+  description = "Trusted IP named locations, keyed by a stable logical name."
+  type = map(object({
+    display_name = optional(string)
+    ip_ranges    = set(string)
+    trusted      = optional(bool, true)
+  }))
+  default = {}
+}
+
+variable "allowed_country_locations" {
+  description = "Country-based named locations containing allowed ISO 3166-1 alpha-2 country/region codes."
+  type = map(object({
+    display_name                          = optional(string)
+    countries_and_regions                 = set(string)
+    country_lookup_method                 = optional(string, "clientIpAddress")
+    include_unknown_countries_and_regions = optional(bool, false)
+  }))
+  default = {}
+}
+
+variable "applications" {
+  description = "Application registrations and their GitHub Actions/CI-CD federated identity credentials."
+  type = map(object({
+    display_name     = optional(string)
+    description      = optional(string)
+    owners           = optional(list(string))
+    sign_in_audience = optional(string, "AzureADMyOrg")
+    federated_identity_credentials = optional(map(object({
+      display_name = string
+      description  = optional(string)
+      audiences    = optional(list(string), ["api://AzureADTokenExchange"])
+      issuer       = optional(string, "https://token.actions.githubusercontent.com")
+      subject      = string
+    })), {})
+  }))
+  default = {}
+}

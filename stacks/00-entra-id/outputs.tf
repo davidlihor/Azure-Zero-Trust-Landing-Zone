@@ -1,0 +1,29 @@
+output "group_object_ids" {
+  description = "Object IDs of the Azure Landing Zone security groups."
+  value       = module.entra_id.group_object_ids
+}
+
+output "application_object_ids" {
+  description = "Object IDs of the created application registrations."
+  value       = module.entra_id.application_object_ids
+}
+
+output "application_client_ids" {
+  description = "Client IDs used by GitHub Actions/CI-CD workloads."
+  value       = module.entra_id.application_client_ids
+}
+
+output "federated_identity_credential_ids" {
+  description = "Credential IDs keyed by application/credential logical name."
+  value       = module.entra_id.federated_identity_credential_ids
+}
+
+output "named_location_object_ids" {
+  description = "Named location object IDs, prefixed by ip/ or country/."
+  value       = module.entra_id.named_location_object_ids
+}
+
+output "conditional_access_policy_ids" {
+  description = "IDs of the report-only-by-default Conditional Access policies."
+  value       = module.entra_id.conditional_access_policy_ids
+}
