@@ -142,14 +142,36 @@ variable "administrative_units" {
   default = {}
 }
 
-variable "enable_pim" {
-  description = "Enable privileged access group policies and eligible membership schedules."
-  type        = bool
-  default     = true
+variable "pim_policies" {
+  description = "PIM activation policy configuration per security group key."
+  type = map(object({
+    approvers = list(object({
+      object_id = string
+      type      = optional(string, "singleUser")
+    }))
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for group_key in keys(var.pim_policies) : contains(
+        ["platform_admins", "connectivity_admins", "security_admins", "identity_admins"],
+        group_key
+      )
+    ])
+    error_message = "Group keys must be platform_admins, connectivity_admins, security_admins or identity_admins."
+  }
+
+  validation {
+    condition = alltrue([
+      for policy in values(var.pim_policies) : length(policy.approvers) > 0
+    ])
+    error_message = "Each PIM-enabled group must have at least one approver."
+  }
 }
 
 variable "pim_eligible_members" {
-  description = "Principals eligible for platform_admins or security_admins membership, keyed by a stable logical name."
+  description = "Principals eligible for PIM-enabled groups, keyed by a stable logical name."
   type = map(object({
     principal_id = string
     group_key    = string
@@ -158,11 +180,8 @@ variable "pim_eligible_members" {
 
   validation {
     condition = alltrue([
-      for member in values(var.pim_eligible_members) : contains(
-        ["platform_admins", "security_admins"],
-        member.group_key
-      )
+      for member in values(var.pim_eligible_members) : contains(keys(var.pim_policies), member.group_key)
     ])
-    error_message = "The group_key must be platform_admins or security_admins."
+    error_message = "Each member group_key must exist in pim_policies."
   }
 }

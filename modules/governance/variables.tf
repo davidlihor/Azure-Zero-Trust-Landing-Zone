@@ -68,3 +68,15 @@ variable "dcr_windows_id" {
 variable "dce_id" {
   type = string
 }
+
+variable "defender_storage_malware_scanning" {
+  description = "Enable on-upload malware scanning for Defender for Storage."
+  type        = bool
+  default     = true
+}
+
+variable "defender_storage_sensitive_data_discovery" {
+  description = "Enable sensitive data threat detection for Defender for Storage."
+  type        = bool
+  default     = true
+}

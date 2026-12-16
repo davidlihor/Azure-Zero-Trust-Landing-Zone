@@ -16,7 +16,7 @@ module "entra_id" {
   allowed_country_locations  = var.allowed_country_locations
   applications               = var.applications
   administrative_units       = var.administrative_units
-  enable_pim                 = var.enable_pim
+  pim_policies               = var.pim_policies
   pim_eligible_members       = var.pim_eligible_members
 
   tags = {

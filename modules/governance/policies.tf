@@ -205,3 +205,16 @@ resource "azurerm_management_group_policy_assignment" "deny_public_kv" {
     }
   })
 }
+
+resource "azurerm_management_group_policy_assignment" "deny_shared_key_storage" {
+  name                 = "deny-shared-key-storage"
+  display_name         = "Storage accounts should prevent shared key access"
+  management_group_id  = azurerm_management_group.corp.id
+  policy_definition_id = data.azurerm_policy_definition.deny_shared_key_storage.id
+
+  parameters = jsonencode({
+    effect = {
+      value = "Deny"
+    }
+  })
+}

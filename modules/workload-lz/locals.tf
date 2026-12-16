@@ -7,4 +7,6 @@ locals {
     },
     var.tags
   )
+
+  enable_vhub_conn = var.virtual_hub_id != null && var.virtual_hub_id != ""
 }

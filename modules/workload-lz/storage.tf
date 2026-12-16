@@ -7,6 +7,7 @@ resource "azurerm_storage_account" "this" {
   https_traffic_only_enabled      = true
   public_network_access           = "Disabled"
   allow_nested_items_to_be_public = false
+  shared_access_key_enabled       = false
   tags                            = local.common_tags
 
   network_rules {

@@ -33,7 +33,7 @@ resource "azurerm_network_security_group" "mgmt_subnets" {
 }
 
 resource "azurerm_virtual_hub_connection" "mgmt_to_hub" {
-  count = var.virtual_hub_id != null ? 1 : 0
+  count = local.enable_vhub_conn ? 1 : 0
 
   name                      = "vhub-conn-${var.workload}-${var.environment}-${var.region_short}-${var.instance}"
   virtual_hub_id            = var.virtual_hub_id

@@ -16,6 +16,22 @@ resource "azurerm_data_protection_backup_vault" "main" {
   tags = local.common_tags
 }
 
+resource "azapi_resource" "vault_resource_guard_association" {
+  count = var.resource_guard_id != null ? 1 : 0
+
+  type      = "Microsoft.DataProtection/backupVaults/backupResourceGuardProxies@2025-09-01"
+  name      = "DppResourceGuardProxy"
+  parent_id = azurerm_data_protection_backup_vault.main.id
+
+  body = {
+    properties = {
+      resourceGuardResourceId = var.resource_guard_id
+    }
+  }
+
+  schema_validation_enabled = false
+}
+
 resource "azurerm_role_assignment" "vault_storage_contributor" {
   scope                = azurerm_storage_account.this.id
   role_definition_name = "Storage Account Backup Contributor"

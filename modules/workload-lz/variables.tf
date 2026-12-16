@@ -34,11 +34,6 @@ variable "subnets" {
   default = {}
 }
 
-variable "log_analytics_workspace_id" {
-  type    = string
-  default = null
-}
-
 variable "virtual_hub_id" {
   type = string
 }
@@ -46,4 +41,9 @@ variable "virtual_hub_id" {
 variable "private_dns_zone_ids" {
   type    = map(string)
   default = {}
+}
+
+variable "resource_guard_id" {
+  type    = string
+  default = null
 }

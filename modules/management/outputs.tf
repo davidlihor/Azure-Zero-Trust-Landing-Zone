@@ -37,3 +37,7 @@ output "dcr_linux_id" {
 output "dcr_windows_id" {
   value = azurerm_monitor_data_collection_rule.windows.id
 }
+
+output "resource_guard_id" {
+  value = azurerm_data_protection_resource_guard.this.id
+}

@@ -21,6 +21,8 @@ resource "azurerm_monitor_private_link_scoped_service" "dce" {
 }
 
 resource "azurerm_private_endpoint" "ampls" {
+  count = local.enable_ampls_pe ? 1 : 0
+
   name                = "pe-ampls-${var.workload}-${var.environment}-${var.region_short}-${var.instance}"
   location            = var.location
   resource_group_name = azurerm_resource_group.secops.name
@@ -35,13 +37,7 @@ resource "azurerm_private_endpoint" "ampls" {
   }
 
   private_dns_zone_group {
-    name = "default"
-    private_dns_zone_ids = [
-      var.private_dns_zone_ids["privatelink.monitor.azure.com"],
-      var.private_dns_zone_ids["privatelink.oms.opinsights.azure.com"],
-      var.private_dns_zone_ids["privatelink.ods.opinsights.azure.com"],
-      var.private_dns_zone_ids["privatelink.agentsvc.azure-automation.net"],
-      var.private_dns_zone_ids["privatelink.blob.core.windows.net"],
-    ]
+    name                 = "default"
+    private_dns_zone_ids = local.ampls_dns_zone_ids
   }
 }

@@ -24,19 +24,13 @@ module "spoke_vnet" {
     }
   }
 
-  diagnostic_settings = var.log_analytics_workspace_id != null ? {
-    to_law = {
-      name                  = "diag-vnet-to-law"
-      workspace_resource_id = var.log_analytics_workspace_id
-    }
-  } : {}
-
   enable_telemetry = false
-
   tags = local.common_tags
 }
 
 resource "azurerm_virtual_hub_connection" "spoke_to_hub" {
+  count = local.enable_vhub_conn ? 1 : 0
+  
   name                      = "vhub-conn-${var.workload}-${var.environment}-${var.region_short}-${var.instance}"
   virtual_hub_id            = var.virtual_hub_id
   remote_virtual_network_id = module.spoke_vnet.resource_id

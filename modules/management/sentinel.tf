@@ -3,6 +3,20 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "this" {
   customer_managed_key_enabled = var.sentinel_customer_managed_key_enabled
 }
 
+resource "azurerm_monitor_aad_diagnostic_setting" "entra_logs" {
+  name                       = "ds-entra-to-central-law"
+  log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id
+
+  dynamic "enabled_log" {
+    for_each = toset(local.entra_log_categories)
+    content {
+      category = enabled_log.value
+    }
+  }
+
+  depends_on = [azurerm_sentinel_log_analytics_workspace_onboarding.this]
+}
+
 resource "azurerm_sentinel_alert_rule_scheduled" "role_assignment_audit" {
   name                       = "detect-privileged-role-assignment"
   log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id

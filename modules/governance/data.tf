@@ -63,6 +63,10 @@ data "azurerm_policy_definition" "deny_public_kv" {
   name = "405c5871-3e91-4644-8a63-58e19d68ff5b" # Azure Key Vault should disable public network access
 }
 
+data "azurerm_policy_definition" "deny_shared_key_storage" {
+  name = "8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54" # Storage accounts should prevent shared key access
+}
+
 data "azurerm_policy_set_definition" "ama" {
   for_each = local.ama_policy_sets
   name     = each.value.guid
@@ -70,5 +74,10 @@ data "azurerm_policy_set_definition" "ama" {
 
 data "azurerm_policy_definition" "dce" {
   for_each = local.dce_policies
+  name     = each.value.guid
+}
+
+data "azurerm_policy_definition" "defender" {
+  for_each = local.defender_policies
   name     = each.value.guid
 }

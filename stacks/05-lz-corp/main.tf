@@ -8,9 +8,9 @@ module "lz-corp" {
   workload                   = var.workload
   address_space              = var.address_space
   subnets                    = var.subnets
-  virtual_hub_id             = data.terraform_remote_state.connectivity.outputs.virtual_hub_id
-  private_dns_zone_ids       = data.terraform_remote_state.connectivity.outputs.private_dns_zone_ids
-  log_analytics_workspace_id = try(data.terraform_remote_state.management.outputs.log_analytics_workspace_id, null)
+  virtual_hub_id             = try(data.terraform_remote_state.connectivity.outputs.virtual_hub_id, null)
+  private_dns_zone_ids       = try(data.terraform_remote_state.connectivity.outputs.private_dns_zone_ids, {})
+  resource_guard_id          = try(data.terraform_remote_state.management.outputs.resource_guard_id, null)
 
   tags = {
     stack = "05-lz-corp"

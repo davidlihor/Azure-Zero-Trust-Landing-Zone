@@ -40,6 +40,8 @@ locals {
     log_analytics_contributor   = "Log Analytics Contributor"
     virtual_machine_contributor = "Virtual Machine Contributor"
     arc_machine_admin           = "Azure Connected Machine Resource Administrator"
+    security_admin              = "Security Admin"
+    contributor                 = "Contributor"
   }
 
   ama_policy_sets = {
@@ -69,6 +71,70 @@ locals {
       name         = "deploy-dce-windows"
       display_name = "Associate Windows VMs with central DCE (AMPLS)"
       guid         = "244efd75-0d92-453c-b9a3-7d73ca36ed52"
+    }
+  }
+
+  defender_policies = {
+    cspm = {
+      name         = "deploy-defender-cspm"
+      display_name = "Configure Microsoft Defender CSPM"
+      guid         = "72f8cee7-2937-403d-84a1-a4e3e57f3c21"
+      parameters   = null
+    }
+    key_vaults = {
+      name         = "deploy-defender-kv"
+      display_name = "Configure Microsoft Defender for Key Vault"
+      guid         = "1f725891-01c0-420a-9059-4fa46cb770b7"
+      parameters   = null
+    }
+    storage_accounts = {
+      name         = "deploy-defender-storage"
+      display_name = "Configure Microsoft Defender for Storage"
+      guid         = "cfdc5972-75b3-4418-8ae1-7f5c36839390"
+      parameters = jsonencode({
+        isOnUploadMalwareScanningEnabled = {
+          value = tostring(var.defender_storage_malware_scanning)
+        }
+        isSensitiveDataDiscoveryEnabled = {
+          value = tostring(var.defender_storage_sensitive_data_discovery)
+        }
+      })
+    }
+    resource_manager = {
+      name         = "deploy-defender-arm"
+      display_name = "Configure Microsoft Defender for Resource Manager"
+      guid         = "b7021b2b-08fd-4dc0-9de7-3c6ece09faf9"
+      parameters   = null
+    }
+    containers = {
+      name         = "deploy-defender-cont"
+      display_name = "Configure Microsoft Defender for Containers"
+      guid         = "efd4031d-b232-4595-babf-ae817348e91b"
+      parameters   = null
+    }
+    continuous_export = {
+      name         = "deploy-defender-export"
+      display_name = "Deploy Continuous Export to Central LAW"
+      guid         = "ffb6f416-7bd2-4488-8828-56585fef2be9"
+      parameters = jsonencode({
+        workspaceResourceId = {
+          value = var.log_analytics_workspace_id
+        }
+        resourceGroupName = {
+          value = "rg-defender-export-${var.environment}-${var.location}-001"
+        }
+        resourceGroupLocation = {
+          value = var.location
+        }
+        exportedDataTypes = {
+          value = [
+            "Security recommendations",
+            "Overall secure score",
+            "Secure score controls",
+            "Regulatory compliance"
+          ]
+        }
+      })
     }
   }
 }
