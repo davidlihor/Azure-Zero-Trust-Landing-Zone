@@ -61,3 +61,8 @@ variable "management_tfstate_key" {
   type    = string
   default = "01-management.tfstate"
 }
+
+variable "dns_servers" {
+  type    = list(string)
+  default = []
+}

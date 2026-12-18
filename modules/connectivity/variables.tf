@@ -68,3 +68,17 @@ variable "private_dns_zones" {
     "privatelink.agentsvc.azure-automation.net"
   ]
 }
+
+variable "dns_vnet_address_space" {
+  type = string
+}
+
+variable "entra_ds_domain_name" {
+  type = string
+  default = ""
+}
+
+variable "entra_ds_dns_ips" {
+  type        = list(string)
+  default     = []
+}

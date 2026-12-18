@@ -31,3 +31,13 @@ variable "connectivity_tfstate_key" {
   type    = string
   default = "03-connectivity.tfstate"
 }
+
+variable "break_glass_user_ids" {
+  type    = set(string)
+  default = []
+}
+
+variable "dns_servers" {
+  type    = list(string)
+  default = []
+}

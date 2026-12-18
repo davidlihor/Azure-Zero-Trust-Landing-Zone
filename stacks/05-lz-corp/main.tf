@@ -10,6 +10,7 @@ module "lz-corp" {
   subnets                    = var.subnets
   virtual_hub_id             = try(data.terraform_remote_state.connectivity.outputs.virtual_hub_id, null)
   private_dns_zone_ids       = try(data.terraform_remote_state.connectivity.outputs.private_dns_zone_ids, {})
+  dns_servers                = try([data.terraform_remote_state.connectivity.outputs.dns_inbound_ip], [])
   resource_guard_id          = try(data.terraform_remote_state.management.outputs.resource_guard_id, null)
 
   tags = {

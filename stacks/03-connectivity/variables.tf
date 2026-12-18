@@ -54,9 +54,9 @@ variable "tfstate_container_name" {
   default = "tfstate"
 }
 
-variable "management_tfstate_key" {
+variable "identity_tfstate_key" {
   type    = string
-  default = "01-management.tfstate"
+  default = "04-identity.tfstate"
 }
 
 variable "private_dns_zones" {
@@ -69,4 +69,18 @@ variable "private_dns_zones" {
     "privatelink.ods.opinsights.azure.com",
     "privatelink.agentsvc.azure-automation.net"
   ]
+}
+
+variable "dns_vnet_address_space" {
+  type = string
+}
+
+variable "entra_ds_domain_name" {
+  type    = string
+  default = ""
+}
+
+variable "entra_ds_dns_ips" {
+  type    = list(string)
+  default = []
 }

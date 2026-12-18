@@ -69,16 +69,105 @@ resource "azurerm_firewall_policy_rule_collection_group" "outbound" {
   priority           = 100
 
   network_rule_collection {
-    name     = "allow-outbound-web-dns"
+    name     = "allow-dns-internal"
     priority = 100
     action   = "Allow"
 
     rule {
-      name                  = "allow-http-https-dns"
+      name                  = "allow-dns-queries"
       protocols             = ["TCP", "UDP"]
       source_addresses      = ["10.0.0.0/8"]
-      destination_addresses = ["*"]
-      destination_ports     = ["53", "80", "443"]
+      destination_addresses = ["10.100.1.4", "10.101.0.4", "10.101.0.5"]
+      destination_ports     = ["53"]
+    }
+  }
+
+  network_rule_collection {
+    name     = "allow-entra-ds"
+    priority = 110
+    action   = "Allow"
+
+    rule {
+      name                  = "allow-workloads-to-adds"
+      protocols             = ["TCP", "UDP"]
+      source_addresses      = ["10.0.0.0/8"]
+      destination_addresses = ["10.101.0.4", "10.101.0.5"]
+      destination_ports     = ["88", "123", "135", "389", "445", "464", "636", "3268", "3269", "49152-65535"]
+    }
+  }
+
+  network_rule_collection {
+    name     = "allow-azure-kms"
+    priority = 120
+    action   = "Allow"
+
+    rule {
+      name                  = "allow-windows-activation"
+      protocols             = ["TCP"]
+      source_addresses      = ["10.0.0.0/8"]
+      destination_addresses = ["20.118.99.224", "40.83.235.53", "23.102.135.246"]
+      destination_ports     = ["1688"]
+    }
+  }
+
+  network_rule_collection {
+    name     = "allow-bastion-management"
+    priority = 130
+    action   = "Allow"
+
+    rule {
+      name                  = "allow-bastion-to-vms"
+      protocols             = ["TCP"]
+      source_addresses      = ["10.0.0.0/8"]
+      destination_addresses = ["10.0.0.0/8"]
+      destination_ports     = ["22", "3389"]
+    }
+  }
+
+  application_rule_collection {
+    name     = "allow-outbound-b2b-web"
+    priority = 200
+    action   = "Allow"
+
+    rule {
+      name             = "allow-entra-ds-and-azure-platform"
+      source_addresses = ["10.0.0.0/8"]
+
+      protocols {
+        type = "Http"
+        port = 80
+      }
+      protocols {
+        type = "Https"
+        port = 443
+      }
+
+      destination_fqdns = [
+        "*.microsoftonline.com",
+        "*.windows.net",
+        "*.azure.com",
+        "*.microsoft.com",
+        "*.digicert.com",
+        "*.verisign.com",
+        "*.symantec.com",
+        "*.globalsign.com",
+        "*.windowsupdate.com",
+        "*.ubuntu.com"
+      ]
+    }
+
+    rule {
+      name             = "allow-b2b-partners"
+      source_addresses = ["10.0.0.0/8"]
+
+      protocols {
+        type = "Https"
+        port = 443
+      }
+
+      destination_fqdns = [
+        "microsoft.com"
+      ]
     }
   }
 }

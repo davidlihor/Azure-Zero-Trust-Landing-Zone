@@ -6,6 +6,7 @@ module "vnet_mgmt" {
   location      = var.location
   parent_id     = azurerm_resource_group.secops.id
   address_space = var.address_space
+  dns_servers   = length(var.dns_servers) > 0 ? { dns_servers = var.dns_servers } : null
 
   subnets = {
     for k, v in var.subnets : k => {

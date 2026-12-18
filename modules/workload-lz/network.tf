@@ -13,6 +13,7 @@ module "spoke_vnet" {
   location      = var.location
   parent_id     = azurerm_resource_group.this.id
   address_space = var.address_space
+  dns_servers   = length(var.dns_servers) > 0 ? { dns_servers = var.dns_servers } : null
 
   subnets = {
     for k, v in var.subnets : k => {
@@ -25,12 +26,12 @@ module "spoke_vnet" {
   }
 
   enable_telemetry = false
-  tags = local.common_tags
+  tags             = local.common_tags
 }
 
 resource "azurerm_virtual_hub_connection" "spoke_to_hub" {
   count = local.enable_vhub_conn ? 1 : 0
-  
+
   name                      = "vhub-conn-${var.workload}-${var.environment}-${var.region_short}-${var.instance}"
   virtual_hub_id            = var.virtual_hub_id
   remote_virtual_network_id = module.spoke_vnet.resource_id

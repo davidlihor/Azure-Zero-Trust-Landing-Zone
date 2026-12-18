@@ -2,7 +2,7 @@ resource "azurerm_monitor_data_collection_endpoint" "this" {
   name                          = "dce-${var.workload}-${var.environment}-${var.region_short}"
   resource_group_name           = azurerm_resource_group.secops.name
   location                      = azurerm_resource_group.secops.location
-  public_network_access_enabled = true
+  public_network_access_enabled = false
   tags                          = local.common_tags
 }
 

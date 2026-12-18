@@ -51,3 +51,13 @@ variable "private_dns_zone_ids" {
   type    = map(string)
   default = {}
 }
+
+variable "break_glass_user_ids" {
+  type    = set(string)
+  default = []
+}
+
+variable "dns_servers" {
+  type    = list(string)
+  default = []
+}
