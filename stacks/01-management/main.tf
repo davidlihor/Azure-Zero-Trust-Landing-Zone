@@ -13,6 +13,8 @@ module "management" {
   address_space        = var.address_space
   subnets              = var.subnets
   break_glass_user_ids = var.break_glass_user_ids
+  soar_sender_email    = var.soar_sender_email
+  soar_recipient_email = var.soar_recipient_email
 
   tags = {
     managed_by = "terraform"

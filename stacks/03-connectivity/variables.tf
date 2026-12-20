@@ -72,7 +72,7 @@ variable "private_dns_zones" {
 }
 
 variable "dns_vnet_address_space" {
-  type = string
+  type = list(string)
 }
 
 variable "entra_ds_domain_name" {

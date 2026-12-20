@@ -33,6 +33,6 @@ locals {
     if contains(keys(var.private_dns_zone_ids), zone)
   ]
 
-  enable_ampls_pe = length(local.ampls_dns_zone_ids) == length(local.ampls_required_dns_zones)
+  enable_ampls_pe  = length(local.ampls_dns_zone_ids) == length(local.ampls_required_dns_zones)
   enable_vhub_conn = var.virtual_hub_id != null && var.virtual_hub_id != ""
 }

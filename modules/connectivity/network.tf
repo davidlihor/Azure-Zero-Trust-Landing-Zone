@@ -10,7 +10,7 @@ module "dns_vnet" {
   subnets = {
     inbound = {
       name             = "snet-dns-inbound-${var.environment}-${var.region_short}-${var.instance}"
-      address_prefixes = [cidrsubnet(var.dns_vnet_address_space, 4, 0)]
+      address_prefixes = [cidrsubnet(var.dns_vnet_address_space[0], 4, 0)]
       delegations = [{
         name = "Microsoft.Network.dnsResolvers"
         service_delegation = {
@@ -21,7 +21,7 @@ module "dns_vnet" {
     }
     outbound = {
       name             = "snet-dns-outbound-${var.environment}-${var.region_short}-${var.instance}"
-      address_prefixes = [cidrsubnet(var.dns_vnet_address_space, 4, 1)]
+      address_prefixes = [cidrsubnet(var.dns_vnet_address_space[0], 4, 1)]
       delegations = [{
         name = "Microsoft.Network.dnsResolvers"
         service_delegation = {

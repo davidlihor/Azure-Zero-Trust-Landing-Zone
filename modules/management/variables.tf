@@ -53,11 +53,22 @@ variable "private_dns_zone_ids" {
 }
 
 variable "break_glass_user_ids" {
-  type    = set(string)
-  default = []
+  type        = set(string)
+  nullable    = false
+  default     = []
 }
 
 variable "dns_servers" {
   type    = list(string)
   default = []
+}
+
+variable "soar_sender_email" {
+  type        = string
+  description = "Shared Mailbox address used by the SOAR Logic App to send alerts via Microsoft Graph."
+}
+
+variable "soar_recipient_email" {
+  type        = string
+  description = "Mail-enabled security group or distribution list receiving critical SOC alerts."
 }

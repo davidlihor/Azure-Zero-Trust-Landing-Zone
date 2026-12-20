@@ -3,6 +3,12 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "this" {
   customer_managed_key_enabled = var.sentinel_customer_managed_key_enabled
 }
 
+resource "azurerm_sentinel_data_connector_azure_security_center" "this" {
+  name                       = "dc-defender-for-cloud"
+  log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id
+  depends_on                 = [azurerm_sentinel_log_analytics_workspace_onboarding.this]
+}
+
 resource "azurerm_monitor_aad_diagnostic_setting" "entra_logs" {
   name                       = "ds-entra-to-central-law"
   log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id
@@ -41,6 +47,17 @@ resource "azurerm_sentinel_alert_rule_scheduled" "this" {
       lookback_duration       = each.value.lookback_duration
       reopen_closed_incidents = false
       entity_matching_method  = "AllEntities"
+    }
+  }
+
+  dynamic "entity_mapping" {
+    for_each = lookup(each.value, "entity_mappings", [])
+    content {
+      entity_type = entity_mapping.value.entity_type
+      field_mapping {
+        identifier  = entity_mapping.value.identifier
+        column_name = entity_mapping.value.column_name
+      }
     }
   }
 

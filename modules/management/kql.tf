@@ -10,26 +10,56 @@ locals {
       query_period      = "PT1H"
       lookback_duration = "PT5H"
       query             = <<-QUERY
-        AzureActivity
-        | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write"
-        | extend RequestBody = tostring(parse_json(Properties).requestbody)
-        | extend ResponseBody = tostring(parse_json(Properties).responseBody)
-        | extend CombinedPayload = strcat(RequestBody, " ", ResponseBody)
+        let Roles = dynamic({
+            "8e3af657-a8ff-443c-a75c-2fe8c4bcb635": "Owner",
+            "b24988ac-6180-42a0-ab88-20f7382dd24c": "Contributor",
+            "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9": "User Access Administrator",
+            "00482a5a-887f-4fb3-b363-3b7fe8e74483": "Key Vault Administrator",
+            "4d97b98b-1d4f-4787-a291-c67834d212e7": "Network Contributor"
+        });
+        let RawEvents = AzureActivity
+            | where OperationNameValue in~ ("Microsoft.Authorization/roleAssignments/write", "Microsoft.Authorization/roleEligibilityScheduleRequests/write", "Microsoft.Authorization/roleAssignmentScheduleRequests/write");
+        let PimActiveCorrelations = RawEvents
+            | where OperationNameValue =~ "Microsoft.Authorization/roleAssignmentScheduleRequests/write"
+            | distinct CorrelationId;
+        RawEvents
+        | where not(OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and CorrelationId in (PimActiveCorrelations))
+        | extend Props = parse_json(Properties), Req = parse_json(tostring(parse_json(Properties).requestbody)), Resp = parse_json(tostring(parse_json(Properties).responseBody))
         | summarize 
             TimeGenerated = max(TimeGenerated),
             Statuses = make_set(ActivityStatusValue),
-            Payload = max(CombinedPayload)
-            by CorrelationId, Caller, CallerIpAddress, ResourceGroup, _ResourceId
-        | where Statuses has "Success"
-        | where Payload has_any (
-            "8e3af657-a8ff-443c-a75c-2fe8c4bcb635", // Owner
-            "b24988ac-6180-42a0-ab88-20f7382dd24c", // Contributor
-            "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", // User Access Administrator
-            "00482a5a-887f-4fb3-b363-3b7fe8e74483", // Key Vault Administrator
-            "4d97b98b-1d4f-4787-a291-c67834d212e7"  // Network Contributor
-          )
-        | project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, _ResourceId, CorrelationId, Payload
+            Payload = strcat_array(make_set(tostring(Properties)), " "),
+            ReqP = take_anyif(coalesce(Req.Properties, Req.properties), isnotnull(Req.Properties) or isnotnull(Req.properties)),
+            RespP = take_anyif(Resp.properties, isnotnull(Resp.properties))
+            by CorrelationId, Caller, CallerIpAddress, _ResourceId
+        | where Statuses has "Success" and Payload has_any (bag_keys(Roles))
+        | where _ResourceId has "/roleAssignments/" or Payload has '"requestType":"AdminAssign"' or Payload has '\\"RequestType\\":\\"AdminAssign\\"'
+        | extend RoleId = tolower(tostring(split(iff(isnotempty(tostring(RespP.roleDefinitionId)), tostring(RespP.roleDefinitionId), tostring(ReqP.RoleDefinitionId)), "/")[-1]))
+        | extend TargetId = iff(isnotempty(tostring(RespP.principalId)), tostring(RespP.principalId), tostring(ReqP.PrincipalId))
+        | extend TargetUPN = tostring(RespP.expandedProperties.principal.userPrincipalName)
+        | extend Exp = coalesce(RespP.scheduleInfo.expiration, ReqP.ScheduleInfo.expiration)
+        | project
+            TimeGenerated, Caller, CallerIpAddress,
+            TargetUser = iff(isnotempty(TargetUPN), TargetUPN, strcat(iff(isnotempty(tostring(RespP.principalType)), tostring(RespP.principalType), tostring(ReqP.PrincipalType)), " (", TargetId, ")")),
+            TargetId,
+            RoleName = tostring(Roles[RoleId]),
+            AssignmentType = case(_ResourceId has "/roleAssignments/", "Active (RBAC)", _ResourceId has "/roleEligibilityScheduleRequests/", "PIM Eligible", "PIM Active"),
+            Duration = iff(_ResourceId has "/roleAssignments/" or tostring(Exp.type) == "NoExpiration", "Permanent", strcat("Time-Bound (", coalesce(tostring(Exp.endDateTime), tostring(Exp.duration)), ")")),
+            Scope = iff(isnotempty(tostring(RespP.scope)), tostring(RespP.scope), tostring(ReqP.Scope)),
+            CorrelationId
       QUERY
+      entity_mappings = [
+        {
+          entity_type = "Account"
+          identifier  = "FullName"
+          column_name = "Caller"
+        },
+        {
+          entity_type = "IP"
+          identifier  = "Address"
+          column_name = "CallerIpAddress"
+        }
+      ]
     }
 
     break_glass_signin = {
@@ -50,6 +80,18 @@ locals {
         | extend LoginStatus = iff(ResultType == "0", "Success", strcat("Failed (", ResultType, "): ", ResultDescription))
         | project TimeGenerated, LoginStatus, UserPrincipalName, UserId, AppDisplayName, IPAddress, Location, CorrelationId
       QUERY
+      entity_mappings = [
+        {
+          entity_type = "Account"
+          identifier  = "FullName"
+          column_name = "UserPrincipalName"
+        },
+        {
+          entity_type = "IP"
+          identifier  = "Address"
+          column_name = "IPAddress"
+        }
+      ]
     }
 
     global_admin_root_elevation = {
@@ -63,12 +105,38 @@ locals {
       lookback_duration = "PT5H"
       query             = <<-QUERY
         AuditLogs
-        | where Category == "AzureRBACRoleManagementElevateAccess"
-           or OperationName has "User Access Administrator"
-        | where Result == "success"
-        | extend Initiator = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
-        | project TimeGenerated, Category, OperationName, Initiator, CorrelationId
+        | where Category =~ "AzureRBACRoleManagementElevateAccess"
+        | where OperationName =~ "User has elevated their access to User Access Administrator for their Azure Resources"
+        | where Result =~ "success"
+        | extend
+            Initiator = coalesce(
+                tostring(InitiatedBy.user.userPrincipalName),
+                tostring(InitiatedBy.app.displayName),
+                tostring(InitiatedBy.app.servicePrincipalId)
+            ),
+            IPAddress = tostring(InitiatedBy.user.ipAddress)
+        | summarize
+            TimeGenerated = max(TimeGenerated),
+            Initiators = make_set(Initiator),
+            IPAddress = take_any(IPAddress),
+            LoggedByService = take_any(LoggedByService)
+            by CorrelationId, Category, OperationName
+        | project
+            TimeGenerated,
+            Category,
+            OperationName,
+            Initiator = strcat_array(Initiators, ", "),
+            IPAddress,
+            LoggedByService,
+            CorrelationId
       QUERY
+      entity_mappings = [
+        {
+          entity_type = "Account"
+          identifier  = "FullName"
+          column_name = "Initiator"
+        }
+      ]
     }
 
     conditional_access_modified = {
@@ -82,19 +150,42 @@ locals {
       lookback_duration = "PT5H"
       query             = <<-QUERY
         AuditLogs
-        | where Category == "Policy"
+        | where Category =~ "Policy"
         | where OperationName has_any (
-            "Update policy",
-            "Delete policy",
+            "Add conditional access policy",
             "Update conditional access policy",
-            "Delete conditional access policy"
+            "Delete conditional access policy",
+            "Add named location",
+            "Update named location",
+            "Delete named location"
           )
-        | where Result == "success"
+        | where Result =~ "success"
         | extend
-            Initiator = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
-            PolicyName = tostring(TargetResources[0].displayName)
-        | project TimeGenerated, OperationName, Initiator, PolicyName, CorrelationId
+            Initiator = coalesce(
+                tostring(InitiatedBy.user.userPrincipalName),
+                tostring(InitiatedBy.app.displayName),
+                tostring(InitiatedBy.app.servicePrincipalId)
+            ),
+            PolicyName = coalesce(
+                tostring(TargetResources[0].displayName),
+                tostring(TargetResources[0].id)
+            ),
+            IPAddress = tostring(InitiatedBy.user.ipAddress)
+        | project
+            TimeGenerated,
+            OperationName,
+            Initiator,
+            PolicyName,
+            IPAddress,
+            CorrelationId
       QUERY
+      entity_mappings = [
+        {
+          entity_type = "Account"
+          identifier  = "FullName"
+          column_name = "Initiator"
+        }
+      ]
     }
   }
 }
