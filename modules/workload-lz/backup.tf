@@ -59,5 +59,21 @@ resource "azurerm_data_protection_backup_instance_blob_storage" "main" {
   backup_policy_id   = azurerm_data_protection_backup_policy_blob_storage.main.id
   storage_account_container_names = [azapi_resource.blob_container.name]
 
-  depends_on = [azurerm_role_assignment.vault_storage_contributor]
+  depends_on = [
+    azurerm_role_assignment.vault_storage_contributor,
+    azurerm_data_protection_backup_vault_customer_managed_key.main
+  ]
+}
+
+resource "azurerm_role_assignment" "backup_vault_kv_crypto_user" {
+  scope                = azurerm_key_vault.this.id
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_data_protection_backup_vault.main.identity[0].principal_id
+}
+
+resource "azurerm_data_protection_backup_vault_customer_managed_key" "main" {
+  data_protection_backup_vault_id = azurerm_data_protection_backup_vault.main.id
+  key_vault_key_id                = azurerm_key_vault_key.rsa_key.versionless_id
+
+  depends_on = [azurerm_role_assignment.backup_vault_kv_crypto_user]
 }

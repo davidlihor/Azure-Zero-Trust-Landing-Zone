@@ -34,18 +34,37 @@ locals {
             by CorrelationId, Caller, CallerIpAddress, _ResourceId
         | where Statuses has "Success" and Payload has_any (bag_keys(Roles))
         | where _ResourceId has "/roleAssignments/" or Payload has '"requestType":"AdminAssign"' or Payload has '\\"RequestType\\":\\"AdminAssign\\"'
-        | extend RoleId = tolower(tostring(split(iff(isnotempty(tostring(RespP.roleDefinitionId)), tostring(RespP.roleDefinitionId), tostring(ReqP.RoleDefinitionId)), "/")[-1]))
-        | extend TargetId = iff(isnotempty(tostring(RespP.principalId)), tostring(RespP.principalId), tostring(ReqP.PrincipalId))
-        | extend TargetUPN = tostring(RespP.expandedProperties.principal.userPrincipalName)
+        | extend RoleId = tolower(coalesce(
+            tostring(split(iff(isnotempty(tostring(RespP.roleDefinitionId)), tostring(RespP.roleDefinitionId), tostring(ReqP.RoleDefinitionId)), "/")[-1]),
+            extract(@'(?i)roleDefinitions/([0-9a-f-]{36})', 1, Payload)
+        ))
+        | extend TargetId = coalesce(
+            iff(isnotempty(tostring(RespP.principalId)), tostring(RespP.principalId), tostring(ReqP.PrincipalId)),
+            extract(@'(?i)\\?"principalId\\?"\s*:\s*\\?"([0-9a-f-]{36})', 1, Payload)
+        )
+        | extend PrincipalType = coalesce(
+            iff(isnotempty(tostring(RespP.principalType)), tostring(RespP.principalType), tostring(ReqP.PrincipalType)),
+            extract(@'(?i)\\?"principalType\\?"\s*:\s*\\?"([^"\\]+)', 1, Payload),
+            "Principal"
+        )
+        | extend TargetUPN = coalesce(
+            tostring(RespP.expandedProperties.principal.userPrincipalName),
+            extract(@'(?i)\\?"userPrincipalName\\?"\s*:\s*\\?"([^"\\]+)', 1, Payload)
+        )
         | extend Exp = coalesce(RespP.scheduleInfo.expiration, ReqP.ScheduleInfo.expiration)
+        | extend ExtractedScope = coalesce(
+            iff(isnotempty(tostring(RespP.scope)), tostring(RespP.scope), tostring(ReqP.Scope)),
+            extract(@'(?i)\\?"scope\\?"\s*:\s*\\?"([^"\\]+)', 1, Payload),
+            tostring(split(tolower(_ResourceId), "/providers/microsoft.authorization/")[0])
+        )
         | project
             TimeGenerated, Caller, CallerIpAddress,
-            TargetUser = iff(isnotempty(TargetUPN), TargetUPN, strcat(iff(isnotempty(tostring(RespP.principalType)), tostring(RespP.principalType), tostring(ReqP.PrincipalType)), " (", TargetId, ")")),
+            TargetUser = iff(isnotempty(TargetUPN), TargetUPN, strcat(PrincipalType, " (", TargetId, ")")),
             TargetId,
             RoleName = tostring(Roles[RoleId]),
             AssignmentType = case(_ResourceId has "/roleAssignments/", "Active (RBAC)", _ResourceId has "/roleEligibilityScheduleRequests/", "PIM Eligible", "PIM Active"),
             Duration = iff(_ResourceId has "/roleAssignments/" or tostring(Exp.type) == "NoExpiration", "Permanent", strcat("Time-Bound (", coalesce(tostring(Exp.endDateTime), tostring(Exp.duration)), ")")),
-            Scope = iff(isnotempty(tostring(RespP.scope)), tostring(RespP.scope), tostring(ReqP.Scope)),
+            Scope = ExtractedScope,
             CorrelationId
       QUERY
       entity_mappings = [
@@ -58,6 +77,16 @@ locals {
           entity_type = "IP"
           identifier  = "Address"
           column_name = "CallerIpAddress"
+        },
+        {
+          entity_type = "AzureResource"
+          identifier  = "ResourceId"
+          column_name = "Scope"
+        },
+        {
+          entity_type = "Account"
+          identifier  = "AadUserId"
+          column_name = "TargetId"
         }
       ]
     }
@@ -135,6 +164,11 @@ locals {
           entity_type = "Account"
           identifier  = "FullName"
           column_name = "Initiator"
+        },
+        {
+          entity_type = "IP"
+          identifier  = "Address"
+          column_name = "IPAddress"
         }
       ]
     }
@@ -142,7 +176,7 @@ locals {
     conditional_access_modified = {
       name              = "detect-conditional-access-policy-change"
       display_name      = "Conditional Access Policy Modified or Deleted"
-      description       = "Alerts when a Conditional Access policy is updated or deleted in Entra ID."
+      description       = "Alerts when a Conditional Access policy or Named Location is added, updated, or deleted in Entra ID."
       severity          = "High"
       tactics           = ["DefenseEvasion"]
       query_frequency   = "PT15M"
@@ -184,6 +218,11 @@ locals {
           entity_type = "Account"
           identifier  = "FullName"
           column_name = "Initiator"
+        },
+        {
+          entity_type = "IP"
+          identifier  = "Address"
+          column_name = "IPAddress"
         }
       ]
     }

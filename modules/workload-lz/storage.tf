@@ -10,6 +10,28 @@ resource "azurerm_storage_account" "this" {
   shared_access_key_enabled       = false
   tags                            = local.common_tags
 
+  blob_properties {
+    versioning_enabled       = true
+    change_feed_enabled      = true
+    last_access_time_enabled = true
+
+    delete_retention_policy {
+      days = 30
+    }
+
+    container_delete_retention_policy {
+      days = 30
+    }
+
+    restore_policy {
+      days = 7
+    }
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+
   network_rules {
     default_action = "Deny"
     bypass         = ["AzureServices"]
@@ -36,6 +58,19 @@ resource "azurerm_private_endpoint" "blob" {
   }
 }
 
+resource "azurerm_role_assignment" "terraform_storage_blob" {
+  scope                = azurerm_storage_account.this.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
+resource "azurerm_storage_account_customer_managed_key" "cmk_link" {
+  storage_account_id = azurerm_storage_account.this.id
+  key_vault_key_id   = azurerm_key_vault_key.rsa_key.versionless_id
+
+  depends_on = [azurerm_role_assignment.kv_crypto_user]
+}
+
 resource "azurerm_role_assignment" "app_storage_blob" {
   scope                = azurerm_storage_account.this.id
   role_definition_name = "Storage Blob Data Contributor"
@@ -53,4 +88,3 @@ resource "azapi_resource" "blob_container" {
     }
   }
 }
-

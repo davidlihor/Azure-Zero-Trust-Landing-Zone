@@ -26,7 +26,8 @@ locals {
   directory_role_names = setunion(
     var.privileged_role_names,
     toset(flatten([for roles in values(var.directory_role_assignments) : roles])),
-    toset([for administrative_unit in values(var.administrative_units) : administrative_unit.role_name])
+    toset([for administrative_unit in values(var.administrative_units) : administrative_unit.role_name]),
+    toset([for member in values(var.entra_pim_eligible_members) : member.role_name])
   )
 
   administrative_unit_role_members = {
@@ -36,11 +37,13 @@ locals {
           key                     = administrative_unit_key
           administrative_unit_key = administrative_unit_key
           role_name               = administrative_unit.role_name
+          principal_id            = administrative_unit.principal_id
         }
       ]
       ]) : assignment.key => {
       administrative_unit_key = assignment.administrative_unit_key
       role_name               = assignment.role_name
+      principal_id            = assignment.principal_id
     }
   }
 

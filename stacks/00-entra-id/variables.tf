@@ -38,7 +38,7 @@ variable "directory_role_assignments" {
     platform_admins     = ["Global Reader"]
     connectivity_admins = []
     security_admins     = ["Security Administrator"]
-    identity_admins     = ["User Administrator"]
+    identity_admins     = []
   }
 
   validation {
@@ -140,6 +140,7 @@ variable "administrative_units" {
     description               = optional(string)
     hidden_membership_enabled = optional(bool, false)
     role_name                 = optional(string, "User Administrator")
+    principal_id              = optional(string, null)
   }))
   default = {}
 }
@@ -147,6 +148,7 @@ variable "administrative_units" {
 variable "pim_policies" {
   description = "PIM activation policy configuration per security group key."
   type = map(object({
+    duration  = optional(string, "PT4H")
     approvers = list(object({
       object_id = string
       type      = optional(string, "singleUser")
@@ -170,6 +172,13 @@ variable "pim_policies" {
     ])
     error_message = "Each PIM-enabled group must have at least one approver."
   }
+
+  validation {
+    condition = alltrue([
+      for policy in values(var.pim_policies) : can(regex("^PT([1-9]|[1-5][0-9])M$|^PT([1-9]|1[0-9]|2[0-4])H$", policy.duration))
+    ])
+    error_message = "Duration must be a valid ISO 8601 duration between PT1M and PT24H (e.g. PT30M, PT2H, PT4H)."
+  }
 }
 
 variable "pim_eligible_members" {
@@ -185,5 +194,24 @@ variable "pim_eligible_members" {
       for member in values(var.pim_eligible_members) : contains(keys(var.pim_policies), member.group_key)
     ])
     error_message = "Each member group_key must exist in pim_policies."
+  }
+}
+
+variable "entra_pim_eligible_members" {
+  description = "Principals permanently eligible for Entra directory roles, keyed by a stable logical name."
+  type = map(object({
+    principal_id = string
+    role_name    = string
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for member in values(var.entra_pim_eligible_members) : contains(
+        ["Global Administrator", "Privileged Role Administrator"],
+        member.role_name
+      )
+    ])
+    error_message = "Direct Entra PIM roles should be restricted to Global Administrator or Privileged Role Administrator."
   }
 }

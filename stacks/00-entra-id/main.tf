@@ -18,6 +18,7 @@ module "entra_id" {
   administrative_units       = var.administrative_units
   pim_policies               = var.pim_policies
   pim_eligible_members       = var.pim_eligible_members
+  entra_pim_eligible_members = var.entra_pim_eligible_members
 
   tags = {
     managed_by = "terraform"
