@@ -80,3 +80,9 @@ variable "defender_storage_sensitive_data_discovery" {
   type        = bool
   default     = true
 }
+
+variable "group_object_ids" {
+  description = "Object IDs of the Azure Landing Zone security groups."
+  type        = map(string)
+  default     = {}
+}

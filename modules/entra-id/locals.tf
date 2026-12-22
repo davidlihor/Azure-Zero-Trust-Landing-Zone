@@ -84,4 +84,25 @@ locals {
       subject         = cred.subject
     }
   }
+
+  b2b_catalog_groups = toset(flatten([
+    for pkg in var.b2b_access_packages : pkg.group_keys
+  ]))
+
+  b2b_package_group_links = {
+    for item in flatten([
+      for pkg_key, pkg in var.b2b_access_packages : [
+        for grp_key in pkg.group_keys : {
+          key         = "${pkg_key}/${grp_key}"
+          pkg_key     = pkg_key
+          grp_key     = grp_key
+          access_type = pkg.access_type
+        }
+      ]
+    ]) : item.key => {
+      pkg_key     = item.pkg_key
+      grp_key     = item.grp_key
+      access_type = item.access_type
+    }
+  }
 }

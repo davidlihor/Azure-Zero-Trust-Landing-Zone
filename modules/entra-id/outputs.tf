@@ -73,3 +73,11 @@ output "pim_eligibility_schedule_ids" {
     for key, schedule in azuread_privileged_access_group_eligibility_schedule.this : key => schedule.id
   }
 }
+
+output "b2b_access_package_urls" {
+  description = "Direct MyAccess self-service portal URLs to share with external partners"
+  value = {
+    for k, ap in azuread_access_package.b2b :
+    k => "https://myaccess.microsoft.com/@${data.azuread_client_config.current.tenant_id}#/access-packages/${ap.id}"
+  }
+}

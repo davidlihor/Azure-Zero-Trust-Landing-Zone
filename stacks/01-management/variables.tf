@@ -47,7 +47,7 @@ variable "soar_sender_email" {
   description = "Shared Mailbox address used by the SOAR Logic App to send alerts via Microsoft Graph."
 }
 
-variable "soar_recipient_email" {
-  type        = string
-  description = "Mail-enabled security group or distribution list receiving critical SOC alerts."
+variable "soar_recipient_emails" {
+  type        = list(string)
+  description = "List of email addresses receiving critical SOC alerts."
 }

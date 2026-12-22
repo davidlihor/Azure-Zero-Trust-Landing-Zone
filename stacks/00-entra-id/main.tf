@@ -19,6 +19,7 @@ module "entra_id" {
   pim_policies               = var.pim_policies
   pim_eligible_members       = var.pim_eligible_members
   entra_pim_eligible_members = var.entra_pim_eligible_members
+  b2b_access_packages        = var.b2b_access_packages
 
   tags = {
     managed_by = "terraform"

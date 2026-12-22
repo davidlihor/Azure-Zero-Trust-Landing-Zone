@@ -3,12 +3,6 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "this" {
   customer_managed_key_enabled = var.sentinel_customer_managed_key_enabled
 }
 
-resource "azurerm_sentinel_data_connector_azure_security_center" "this" {
-  name                       = "dc-defender-for-cloud"
-  log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id
-  depends_on                 = [azurerm_sentinel_log_analytics_workspace_onboarding.this]
-}
-
 resource "azurerm_monitor_aad_diagnostic_setting" "entra_logs" {
   name                       = "ds-entra-to-central-law"
   log_analytics_workspace_id = module.azurerm_log_analytics_workspace.resource_id

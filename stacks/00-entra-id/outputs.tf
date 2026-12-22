@@ -47,3 +47,8 @@ output "pim_eligibility_schedule_ids" {
   description = "Target schedule IDs of the privileged access group eligibility assignments."
   value       = module.entra_id.pim_eligibility_schedule_ids
 }
+
+output "b2b_access_package_urls" {
+  description = "Direct MyAccess self-service portal URLs for B2B partners"
+  value       = module.entra_id.b2b_access_package_urls
+}

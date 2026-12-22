@@ -131,9 +131,9 @@ resource "azurerm_logic_app_action_custom" "send_soc_email" {
             ])
           }
           toRecipients = [
-            {
+            for email in var.soar_recipient_emails : {
               emailAddress = {
-                address = var.soar_recipient_email
+                address = email
               }
             }
           ]

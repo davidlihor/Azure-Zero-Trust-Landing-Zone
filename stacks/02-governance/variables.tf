@@ -59,6 +59,11 @@ variable "tfstate_container_name" {
   default = "tfstate"
 }
 
+variable "entra_id_tfstate_key" {
+  type    = string
+  default = "00-entra-id.tfstate"
+}
+
 variable "management_tfstate_key" {
   type    = string
   default = "01-management.tfstate"

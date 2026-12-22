@@ -22,3 +22,17 @@ resource "azuread_directory_role_assignment" "this" {
   role_id             = azuread_directory_role.this[each.value.role_name].template_id
   principal_object_id = azuread_group.this[each.value.group_key].object_id
 }
+
+resource "azuread_group" "b2b_guests" {
+  display_name     = "External-Guests"
+  description      = "Dynamic security group containing all external guest users"
+  owners           = var.group_owners == null ? [data.azuread_client_config.current.object_id] : var.group_owners
+  security_enabled = true
+  mail_enabled     = false
+  types            = ["DynamicMembership"]
+
+  dynamic_membership {
+    enabled = true
+    rule    = "(user.userType -eq \"Guest\")"
+  }
+}

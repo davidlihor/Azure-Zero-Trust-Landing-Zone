@@ -213,3 +213,26 @@ variable "entra_pim_eligible_members" {
     error_message = "Direct Entra PIM roles should be restricted to Global Administrator or Privileged Role Administrator."
   }
 }
+
+variable "b2b_access_packages" {
+  description = "Configuration for B2B Access Packages with approval workflows and periodic Access Reviews"
+  type = map(object({
+    display_name                    = string
+    description                     = string
+    group_keys                      = list(string)
+    access_type                     = optional(string, "Member")
+    duration_in_days                = optional(number, 30)
+    scope_type                      = optional(string, "AllExternalSubjects")
+    approver_type                   = optional(string, "singleUser")
+    approver_object_id              = string
+    approval_timeout                = optional(number, 7)
+    alternative_approver_type       = optional(string, "groupMembers")
+    alternative_approver_object_id  = optional(string, null)
+    alternative_approval_after_days = optional(number, 3)
+    reviewer_type                   = optional(string, "singleUser")
+    reviewer_object_id              = string
+    review_frequency                = optional(string, "monthly")
+    review_duration                 = optional(number, 7)
+  }))
+  default = {}
+}
