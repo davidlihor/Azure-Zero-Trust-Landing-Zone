@@ -148,7 +148,7 @@ variable "administrative_units" {
 variable "pim_policies" {
   description = "PIM activation policy configuration per security group key."
   type = map(object({
-    duration  = optional(string, "PT4H")
+    duration = optional(string, "PT4H")
     approvers = list(object({
       object_id = string
       type      = optional(string, "singleUser")

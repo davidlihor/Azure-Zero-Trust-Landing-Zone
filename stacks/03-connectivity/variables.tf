@@ -67,7 +67,8 @@ variable "private_dns_zones" {
     "privatelink.monitor.azure.com",
     "privatelink.oms.opinsights.azure.com",
     "privatelink.ods.opinsights.azure.com",
-    "privatelink.agentsvc.azure-automation.net"
+    "privatelink.agentsvc.azure-automation.net",
+    "privatelink.azurecr.io"
   ]
 }
 

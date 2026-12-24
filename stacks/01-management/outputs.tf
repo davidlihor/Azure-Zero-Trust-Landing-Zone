@@ -25,3 +25,7 @@ output "dcr_windows_id" {
 output "resource_guard_id" {
   value = module.management.resource_guard_id
 }
+
+output "acr_id" {
+  value = module.management.acr_id
+}

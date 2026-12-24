@@ -35,7 +35,8 @@ variable "subnets" {
 }
 
 variable "virtual_hub_id" {
-  type = string
+  type    = string
+  default = null
 }
 
 variable "private_dns_zone_ids" {
@@ -51,4 +52,19 @@ variable "resource_guard_id" {
 variable "dns_servers" {
   type    = list(string)
   default = []
+}
+
+variable "connect_to_hub" {
+  type    = bool
+  default = true
+}
+
+variable "create_acr_private_endpoint" {
+  type    = bool
+  default = false
+}
+
+variable "shared_acr_id" {
+  type    = string
+  default = null
 }

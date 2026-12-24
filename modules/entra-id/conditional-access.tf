@@ -53,7 +53,7 @@ resource "azuread_conditional_access_policy" "privileged_mfa" {
   }
 
   grant_controls {
-    operator                           = "OR"
+    operator                          = "OR"
     authentication_strength_policy_id = data.azuread_authentication_strength_policy.mfa.id
   }
 
@@ -137,7 +137,7 @@ resource "azuread_conditional_access_policy" "sign_in_risk" {
   }
 
   grant_controls {
-    operator                           = "OR"
+    operator                          = "OR"
     authentication_strength_policy_id = data.azuread_authentication_strength_policy.mfa.id
   }
 

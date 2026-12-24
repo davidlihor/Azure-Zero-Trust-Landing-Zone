@@ -24,7 +24,7 @@ variable "instance" {
 }
 
 variable "tags" {
-  type = map(string)
+  type    = map(string)
   default = {}
 }
 
@@ -37,12 +37,12 @@ variable "tfstate_storage_account_name" {
 }
 
 variable "tfstate_container_name" {
-  type = string
+  type    = string
   default = "tfstate"
 }
 
 variable "connectivity_tfstate_key" {
-  type = string
+  type    = string
   default = "03-connectivity.tfstate"
 }
 

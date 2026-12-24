@@ -66,3 +66,13 @@ variable "dns_servers" {
   type    = list(string)
   default = []
 }
+
+variable "connect_to_hub" {
+  type    = bool
+  default = true
+}
+
+variable "create_acr_private_endpoint" {
+  type    = bool
+  default = false
+}

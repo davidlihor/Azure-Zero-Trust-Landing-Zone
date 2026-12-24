@@ -8,7 +8,7 @@ resource "azuread_access_package_catalog" "b2b" {
 resource "azuread_access_package_resource_catalog_association" "b2b_groups" {
   for_each = local.b2b_catalog_groups
 
-  catalog_id = azuread_access_package_catalog.b2b[0].id
+  catalog_id             = azuread_access_package_catalog.b2b[0].id
   resource_origin_id     = azuread_group.this[each.value].object_id
   resource_origin_system = "AadGroup"
 }

@@ -53,9 +53,9 @@ variable "private_dns_zone_ids" {
 }
 
 variable "break_glass_user_ids" {
-  type        = set(string)
-  nullable    = false
-  default     = []
+  type     = set(string)
+  nullable = false
+  default  = []
 }
 
 variable "dns_servers" {

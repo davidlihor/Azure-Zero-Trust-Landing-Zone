@@ -62,7 +62,7 @@ locals {
       param_name   = "DcrResourceId"
     }
   }
-  
+
   dce_policies = {
     linux = {
       name         = "deploy-dce-linux"

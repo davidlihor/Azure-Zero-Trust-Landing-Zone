@@ -41,3 +41,7 @@ output "dcr_windows_id" {
 output "resource_guard_id" {
   value = azurerm_data_protection_resource_guard.this.id
 }
+
+output "acr_id" {
+  value = azurerm_container_registry.acr.id
+}

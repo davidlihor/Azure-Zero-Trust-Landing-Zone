@@ -99,7 +99,7 @@ locals {
           access_type = pkg.access_type
         }
       ]
-    ]) : item.key => {
+      ]) : item.key => {
       pkg_key     = item.pkg_key
       grp_key     = item.grp_key
       access_type = item.access_type

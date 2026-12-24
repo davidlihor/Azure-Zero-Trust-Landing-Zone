@@ -65,7 +65,8 @@ variable "private_dns_zones" {
     "privatelink.monitor.azure.com",
     "privatelink.oms.opinsights.azure.com",
     "privatelink.ods.opinsights.azure.com",
-    "privatelink.agentsvc.azure-automation.net"
+    "privatelink.agentsvc.azure-automation.net",
+    "privatelink.azurecr.io"
   ]
 }
 
@@ -74,11 +75,11 @@ variable "dns_vnet_address_space" {
 }
 
 variable "entra_ds_domain_name" {
-  type = string
+  type    = string
   default = ""
 }
 
 variable "entra_ds_dns_ips" {
-  type        = list(string)
-  default     = []
+  type    = list(string)
+  default = []
 }

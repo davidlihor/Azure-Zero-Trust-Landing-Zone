@@ -11,6 +11,10 @@ resource "azapi_resource" "ueba_entity" {
     }
   }
 
+  lifecycle {
+    ignore_changes = [body["etag"]]
+  }
+
   depends_on = [azurerm_sentinel_log_analytics_workspace_onboarding.this]
 }
 
@@ -31,6 +35,10 @@ resource "azapi_resource" "ueba_source" {
         "AADServicePrincipalSignInLogs"
       ]
     }
+  }
+
+  lifecycle {
+    ignore_changes = [body["etag"]]
   }
 
   depends_on = [

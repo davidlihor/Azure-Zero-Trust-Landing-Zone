@@ -24,7 +24,7 @@ module "spoke_vnet" {
 
 resource "azurerm_virtual_hub_connection" "this" {
   count = local.enable_vhub_conn ? 1 : 0
-  
+
   name                      = "vhc-${var.workload}-${var.environment}-${var.region_short}-${var.instance}"
   virtual_hub_id            = var.virtual_hub_id
   remote_virtual_network_id = module.spoke_vnet.resource_id

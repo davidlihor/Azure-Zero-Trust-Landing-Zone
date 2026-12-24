@@ -46,11 +46,11 @@ resource "azuread_group_role_management_policy" "this" {
 resource "azuread_privileged_access_group_eligibility_schedule" "this" {
   for_each = length(var.pim_policies) > 0 ? var.pim_eligible_members : {}
 
-  group_id        = azuread_group.this[each.value.group_key].object_id
-  principal_id    = each.value.principal_id
-  assignment_type = "member"
+  group_id             = azuread_group.this[each.value.group_key].object_id
+  principal_id         = each.value.principal_id
+  assignment_type      = "member"
   permanent_assignment = true
-  justification   = "Eligible group membership managed by Terraform"
+  justification        = "Eligible group membership managed by Terraform"
 
   depends_on = [azuread_group_role_management_policy.this]
 }

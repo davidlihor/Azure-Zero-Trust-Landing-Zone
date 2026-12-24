@@ -3,11 +3,11 @@ resource "azurerm_data_protection_backup_vault" "main" {
   resource_group_name = azurerm_resource_group.this.name
   location            = azurerm_resource_group.this.location
 
-  datastore_type            = "VaultStore"
-  redundancy                = "ZoneRedundant"
-  soft_delete               = "Off"
+  datastore_type             = "VaultStore"
+  redundancy                 = "ZoneRedundant"
+  soft_delete                = "Off"
   retention_duration_in_days = 14
-  immutability              = "Unlocked"
+  immutability               = "Unlocked"
 
   identity {
     type = "SystemAssigned"
@@ -52,11 +52,11 @@ resource "azurerm_data_protection_backup_policy_blob_storage" "main" {
 }
 
 resource "azurerm_data_protection_backup_instance_blob_storage" "main" {
-  name               = "bi-blob-${azurerm_storage_account.this.name}"
-  vault_id           = azurerm_data_protection_backup_vault.main.id
-  location           = azurerm_resource_group.this.location
-  storage_account_id = azurerm_storage_account.this.id
-  backup_policy_id   = azurerm_data_protection_backup_policy_blob_storage.main.id
+  name                            = "bi-blob-${azurerm_storage_account.this.name}"
+  vault_id                        = azurerm_data_protection_backup_vault.main.id
+  location                        = azurerm_resource_group.this.location
+  storage_account_id              = azurerm_storage_account.this.id
+  backup_policy_id                = azurerm_data_protection_backup_policy_blob_storage.main.id
   storage_account_container_names = [azapi_resource.blob_container.name]
 
   depends_on = [
