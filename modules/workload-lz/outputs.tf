@@ -13,3 +13,7 @@ output "virtual_network_name" {
 output "subnet_ids" {
   value = { for k, v in module.spoke_vnet.subnets : k => v.resource_id }
 }
+
+output "vnet_id" {
+  value = module.spoke_vnet.resource_id
+}

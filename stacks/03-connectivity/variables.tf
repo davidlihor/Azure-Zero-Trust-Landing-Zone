@@ -59,6 +59,11 @@ variable "identity_tfstate_key" {
   default = "04-identity.tfstate"
 }
 
+variable "app_online_tfstate_key" {
+  type    = string
+  default = "08-app-online.tfstate"
+}
+
 variable "private_dns_zones" {
   type = set(string)
   default = [

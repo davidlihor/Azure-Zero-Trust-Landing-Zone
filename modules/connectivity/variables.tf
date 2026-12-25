@@ -83,3 +83,18 @@ variable "entra_ds_dns_ips" {
   type    = list(string)
   default = []
 }
+
+variable "app_gateway_id" {
+  type    = string
+  default = null
+}
+
+variable "app_gateway_private_ip" {
+  type    = string
+  default = null
+}
+
+variable "app_gateway_location" {
+  type    = string
+  default = null
+}
